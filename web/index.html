@@ -523,7 +523,15 @@ function form(title,fs,cb,o={}){const el=ov(`<div class=sh><h2>${title}</h2>${fs
 function showText(title,t){ov(`<div class=sh><h2>${title}</h2><textarea id=tt style="height:260px">${esc(t)}</textarea><div class=ad><button class=b onclick="cp()">Copy</button><button class="b g" onclick="closeOv()">Close</button></div></div>`)}
 function cp(){const e=$('#tt');e.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}toast(ok?'Copied':'Select all and copy')}
 // ---- health data (Android bridge, Oura server, import, manual, sample)
-window.onHealthData=j=>{const d=typeof j==='string'?JSON.parse(j):j;if(d.error){S.msg=d.error==='unavailable'?'Health Connect is not installed or needs an update':'Permission was not granted'}else{d.source=d.source||'Health Connect (Samsung Health / Google Fit)';S.health=d;S.msg='';healthXP()}save();render()};
+window.onHealthData=j=>{const d=typeof j==='string'?JSON.parse(j):j;if(d.error){S.msg=d.error==='unavailable'?'Health Connect is not installed or needs an update':'Permission was not granted'}else{d.source=d.source||'Health Connect (Samsung Health / Google Fit)';S.health=mergeH(S.health,d);S.msg='';localStorage.setItem('liflog_hc','1');localStorage.setItem('liflog_hp',Date.now());healthXP()}save();render()};
+function mergeH(a,b){if(!a||a.source!==b.source)return b;const m={};(a.days||[]).forEach(x=>m[x.date]=x);(b.days||[]).forEach(x=>{const o={...m[x.date]};for(const k in x)if(x[k]!=null)o[k]=x[k];m[x.date]=o});
+ const w={};[...(a.workouts||[]),...(b.workouts||[])].forEach(x=>w[x.date+x.title+x.min]=x);
+ return{...b,days:Object.values(m).sort((x,y)=>x.date<y.date?-1:1).slice(-365),workouts:Object.values(w).sort((x,y)=>x.date<y.date?1:-1).slice(0,200)}}
+function dayLog(){const d=((HD()&&HD().days)||[]).filter(x=>['steps','sleepMin','restHr','weightKg','kcal','distKm'].some(k=>x[k]!=null)).reverse(),n=(v,f=0)=>v==null?'–':(+v).toFixed(f);
+ return d.length?`<div class=dlog><table><tr><th>Date<th>Steps<th>Sleep h<th>km<th>kcal<th>HR<th>kg</tr>${d.map(x=>`<tr><td>${new Date(x.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}<td>${n(x.steps)}<td>${x.sleepMin==null?'–':(x.sleepMin/60).toFixed(1)}<td>${n(x.distKm,1)}<td>${n(x.kcal)}<td>${n(x.restHr)}<td>${n(x.weightKg,1)}</tr>`).join('')}</table></div>`:'<p class=empty>No days recorded yet. Connect Health Connect in the Android app.</p>'}
+// Android: pull again when the last pull is 6 hours old (checked while the app is open and on reopen)
+function autoPull(){if(!window.Android||document.hidden||!(localStorage.getItem('liflog_hc')||(HD()&&/Health Connect/.test(HD().source))))return;if(Date.now()-(+localStorage.getItem('liflog_hp')||0)>=216e5)bridge()}
+setInterval(autoPull,6e5);document.addEventListener('visibilitychange',()=>setTimeout(autoPull,5000));setTimeout(autoPull,6000);
 const bridge=()=>window.Android&&window.Android.sync&&window.Android.sync();
 const HD=()=>S.health,hday=k=>HD()&&(HD().days||[]).find(x=>x.date===k);
 const src=()=>HD()?`${esc(HD().source)} · pulled ${String(HD().pulled).slice(0,16).replace('T',' ')}`:'No data yet';
@@ -617,6 +625,7 @@ quests(){const lst=qs==='habits'?S.habits.map(h=>hRow(h,1)).join(''):qs==='tasks
  card(qs==='habits'?'Habits · tap to edit':qs==='tasks'?'Tasks · tap to edit':'Weekly challenges · tap to complete','+XP',(lst||'<p class=empty>Nothing here yet.</p>')+ed+addBtn('Add','add'+(qs==='habits'?'Hab':qs==='tasks'?'Task':'Weekly')+'()'),SAVED,'s4',0)+`</div>`},
 health(){const r=hday(T())||{},w=(HD()&&HD().workouts)||[],ru=w.filter(x=>x.run||/run/i.test(x.title||'')),km=ru.reduce((a,x)=>a+(x.distKm||0),0),sl=series('sleepMin').map(v=>v&&+(v/60).toFixed(1));
  return head('Health,','from your devices.',[HD()?`Resting HR ${fmt(r.restHr)}`:'No data synced',`Sleep ${r.sleepMin?(r.sleepMin/60).toFixed(1)+' h':'–'}`,`${ru.length} runs in 30 days`])+`<div class=grid>`+
+ card('Day by day','History',dayLog(),src(),'s4',0)+
  card('Steps','Goal 8,000 · +10 XP',`<div class=big>${fmt(r.steps)}</div>${bars(series('steps'),last7(),8000,'steps')}`,src(),'s2',0)+
  card('Sleep','Goal 8 h',`<div class=big>${r.sleepMin?(r.sleepMin/60).toFixed(1):'–'}<small> h</small></div>${bars(sl,last7(),8,'h')}`,src(),'s2',1)+
  card('Running, 30 days',`${ru.length} runs`,`<div class=big>${km?km.toFixed(1):'–'}<small> km</small></div><p class=empty>${ru.reduce((a,x)=>a+x.min,0)} min running</p>`,src(),'s2',2)+
@@ -644,7 +653,7 @@ data(){const o=S.oura;
  card('Samsung Health / Google Fit','Android app',`<p class=empty>No web access. The Android app reads them through Health Connect.</p>${window.Android?'<button class=b onclick="bridge()">Sync now</button>':''}`,'Source: Health Connect','s2',3)+
  card('Import a file','CSV or JSON',`<p class=empty>CSV columns: date,steps,sleepMin,restHr,weightKg,kcal,distKm.</p><input type=file accept=".csv,.json" onchange="imp(this.files[0])">`,'Source: your file','s2',4)+
  card('Add today by hand','Manual',`<div class=ad><input type=text id=m1 placeholder="Steps"><input type=text id=m2 placeholder="Sleep h"></div><div class=ad><input type=text id=m3 placeholder="Resting HR"><input type=text id=m4 placeholder="Weight kg"></div><div class=ad><input type=text id=m5 placeholder="Run km"><input type=text id=m6 placeholder="Run min"></div><div class=ad><button class=b onclick="manual()">Save</button></div>`,SAVED,'s2',5)+
- card('Profile and testing','Settings',`<div class=ad><button class=b onclick="rename()">Name: ${esc(S.name||'set')}</button><button class="b g" onclick="S.remind=!S.remind;save();remind();render(1)">Reminders: ${S.remind?'on':'off'}</button></div><div class=ad><button class=b onclick="uiPick()">Interface: ${uiName()}</button><button class="b g" onclick="setBk(S.bk==='plain'?'3d':'plain')">Reading: ${S.bk==='plain'?'Normal':'3D shelf'}</button></div><div class=ad><button class=b onclick="cloudMenu()">Account and sync</button></div><div class=ad><button class="b g" onclick="demo()">Load sample data</button><button class="b g" onclick="S.health=null;S.msg='';save();render(1)">Clear device data</button><button class="b g" onclick="resetAll()">Erase everything</button></div>`,'Sample data is labeled and is not yours','s4',6)+`</div>`}};
+ card('Profile and testing','Settings',`<div class=ad><button class=b onclick="rename()">Name: ${esc(S.name||'set')}</button><button class="b g" onclick="S.remind=!S.remind;save();remind();render(1)">Reminders: ${S.remind?'on':'off'}</button></div><div class=ad><button class=b onclick="uiPick()">Interface: ${uiName()}</button><button class="b g" onclick="setBk(S.bk==='plain'?'3d':'plain')">Reading: ${S.bk==='plain'?'Normal':'3D shelf'}</button></div><div class=ad><button class=b onclick="cloudMenu()">Account and sync</button></div><div class=ad><button class="b g" onclick="uiPick()">Change theme</button></div><div class=ad><button class="b g" onclick="demo()">Load sample data</button><button class="b g" onclick="S.health=null;S.msg='';save();render(1)">Clear device data</button><button class="b g" onclick="resetAll()">Erase everything</button></div>`,'Sample data is labeled and is not yours','s4',6)+`</div>`}};
 const goalDone=i=>{const g=S.goals[i];if(g.p>=100&&!g.x){g.x=1;xp(100,'Self-growth');toast('Goal complete · +100 XP',1)}};
 const tabs=[['today','Today'],['plan','Plan'],['quests','Quests'],['health','Health'],['growth','Growth'],['life','Life'],['data','Data']];
 function render(still){document.body.className=S.ui==='float'?'lt fl':S.ui==='garden'?'lt gd':'';applyGlow();const nv=$('#nav');nv.innerHTML='<img src="logo.svg" alt="LIFLOG">'+tabs.map(([k,n])=>`<button class="${k==tab?'on':''}" title="${n}" onclick="tab='${k}';render()"><span class=ni><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||''}</svg></span><span class=nl>${n}</span></button>`).join('')+`<button class=uisw title="Switch interface" aria-label="Switch interface" onclick="uiPick()"><span class=u1>UI</span><span class=u2>Interface</span></button>`;const m=$('#m'),sy=scrollY;const fsn=flipSnap();m.innerHTML=views[tab]();const sd=slideDir(m);if(still){document.querySelectorAll('.c').forEach(c=>c.style.animation='none');scrollTo(0,sy)}afterRender(fsn,sd)}
@@ -1066,6 +1075,38 @@ if(window.Android){if(!S.health)bridge()}else pullOura();
 #sk{display:block;margin:20px auto 0;border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font:600 14px Manrope,system-ui,sans-serif}#sk:hover{opacity:1}
 .gc .links{text-align:center;font-size:13px;opacity:.75;margin-top:14px}.gc .agree{display:flex;gap:8px;font-size:12.5px;margin-top:12px;opacity:.85}
 @media(prefers-reduced-motion:reduce){#gate *{animation:none!important;transition:none!important}}
+.thm{display:flex;gap:8px;justify-content:center;margin-top:16px}.thm button{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:600 12px Manrope,system-ui,sans-serif;cursor:pointer}
+.thm i{width:14px;height:14px;border-radius:50%}.thm .on{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.3)}
+body.fl #gate,body.gd #gate{color:#17171a;background:#eef1f7}body.gd #gate{background:#f4ecdf}
+body.lt #gate .gc{background:rgba(255,255,255,.72);border-color:#fff;box-shadow:0 30px 60px rgba(40,50,90,.22)}
+body.lt #gate .fd input{background:#fff;color:#17171a;border-color:#0002}body.lt #gate .tabs{background:#0000000f}body.lt #gate .tabs .on{background:#17171a;color:#fff}body.lt #eye{color:#3b55c4}
+/* ---- polish (web + app) ---- */
+main .c{box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s,box-shadow .2s,border-color .2s}
+body.lt main .c{box-shadow:0 10px 28px rgba(50,55,90,.10),inset 0 1px 0 #fff}
+@media(hover:hover) and (pointer:fine){main .c:hover{border-color:rgba(126,162,255,.45);box-shadow:0 22px 46px rgba(0,0,0,.28)}body.lt main .c:hover{box-shadow:0 18px 40px rgba(50,55,90,.16)}}
+main h1{font-weight:700}main .b:not(.g):not(.hold){background-image:linear-gradient(135deg,#4f7cff,#8b5cf6);color:#fff;box-shadow:0 6px 18px rgba(79,124,255,.35)}
+main .b:active{transform:scale(.96)}main .big{font-weight:600;letter-spacing:-1px}
+.dlog{max-height:320px;overflow:auto}.dlog table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dlog th,.dlog td{padding:9px 6px;text-align:right;border-bottom:1px solid rgba(127,127,127,.2)}.dlog th:first-child,.dlog td:first-child{text-align:left}.dlog th{position:sticky;top:0;background:#151c28;color:#9aa6bd;font-weight:600}body.lt .dlog th{background:#fff;color:#666}
+/* ---- phone layout: app-style ---- */
+@media(max-width:760px){
+ html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+ body,body.fl,body.gd{padding:0 0 calc(76px + env(safe-area-inset-bottom))}
+ body nav#nav{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:auto;margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:0;overflow:visible;padding:6px 2px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--bd);border-radius:20px 20px 0 0;background:#0d121bf5;backdrop-filter:blur(16px);z-index:15}
+ body.lt nav#nav{background:#fffffff5;color:#17171a}
+ body nav#nav img,body nav#nav .nvi,body nav#nav .uisw{display:none}
+ body nav#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:auto;height:52px;padding:0;margin:0;background:none;box-shadow:none;border-radius:14px;font-size:10px;color:var(--mut)}
+ body nav#nav button.on{color:#7ea2ff;background:rgba(79,124,255,.16)}body.lt nav#nav button.on{color:#2f4fd0}
+ body nav#nav .ni{display:block;width:22px;height:22px}body nav#nav .ni svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}body nav#nav .nl{display:block;font-size:10px;line-height:1}
+ body main,body.fl main{padding:14px 12px;max-width:100%}
+ main h1{font-size:23px;line-height:1.2;letter-spacing:-.3px}main .facts{font-size:12px}
+ main .grid{gap:12px}main .c{border-radius:20px;padding:16px;min-width:0}
+ main .seg{display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px}main .seg button{flex:1 0 auto}
+ input,select,textarea{font-size:16px!important}main .b{min-height:44px}
+ .ov{place-items:end center;padding:0}.ov .sh{width:100%;max-width:none;max-height:90vh;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+ body .nbb{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;width:48px;height:48px}
+ #gate{padding:12px}.gc{padding:22px 18px}.glogo{width:52px;height:52px}
+}
 #gate a{color:inherit;cursor:pointer;text-decoration:underline}#toast{z-index:70!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -1118,9 +1159,11 @@ function gate(up){closeGate();const g=document.createElement('div');g.id='gate';
  <div class=tabs><button id=t1 class="${up?'':'on'}">Sign in</button><button id=t2 class="${up?'on':''}">Sign up</button></div>
  <div class=fd><input id=ge type=email placeholder=Email autocomplete=email></div><div class=fd><input id=gp type=password placeholder="Password${up?' (8+ characters)':''}" autocomplete="${up?'new':'current'}-password"><button id=eye>Show</button></div>
  ${up?'<label class=agree><input type=checkbox id=ga><span>I agree to the <a data-l=terms>Terms</a> and <a data-l=privacy>Privacy Policy</a>, and I am 18+ or have a guardian\'s permission.</span></label>':''}
+ <div class=thm>${UIS.map(([k,n])=>`<button data-u=${k} class="${(S.ui||'classic')===k?'on':''}"><i style="background:${{classic:'#0d121b',float:'#dfe6ff',garden:'#c9d9a8'}[k]}"></i>${n}</button>`).join('')}</div>
  <button id=go>${up?'Create account':'Sign in'}</button>${up?'':'<p class=links><a id=gf>Forgot password?</a> · <a data-l=terms>Terms</a> · <a data-l=privacy>Privacy</a></p>'}<button id=sk>Skip for now →</button></div>`;
  document.body.appendChild(g);
  g.querySelectorAll('[data-l]').forEach(a=>a.onclick=e=>{e.preventDefault();legal(a.dataset.l)});
+ g.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.ui=b.dataset.u;localStorage.setItem('liflog_ui',S.ui);save();render(1);g.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#t1').onclick=()=>{if(up)swap(false)};$('#t2').onclick=()=>{if(!up)swap(true)};
  const swap=n=>{const v=$('#ge').value;gate(n);$('#ge').value=v};
  $('#eye').onclick=()=>{const i=$('#gp'),h=i.type==='password';i.type=h?'text':'password';$('#eye').textContent=h?'Hide':'Show'};
@@ -1145,6 +1188,6 @@ if(sb){sb.auth.onAuthStateChange((ev,s)=>{cUser=s&&s.user;setTimeout(()=>{
   if(!cUser){if(ev==='INITIAL_SESSION'&&!localStorage.getItem('liflog_guest'))gate(false);return}
   if($('#gate')){closeGate();closeOv()}
   if(ev==='PASSWORD_RECOVERY'){closeOv();return form('New password',[{l:'Password (8+ characters)',t:'password'}],v=>{sb.auth.updateUser({password:v[0]}).then(({error})=>{toast(error?error.message:'Password changed');cloudSync()})})}
-  cloudSync().then(ok=>{if(ok&&!S.name)rename()})},0)});
+  cloudSync().then(ok=>{const u=localStorage.getItem('liflog_ui');if(ok&&u){localStorage.removeItem('liflog_ui');S.ui=u;save();render(1)}if(ok&&!S.name)rename()})},0)});
  document.addEventListener('visibilitychange',()=>cloudSync());addEventListener('online',()=>cloudSync())}
 </script></body></html>

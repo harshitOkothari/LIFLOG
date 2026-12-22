@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.textZoom = 100 // phone font size setting must not break the layout
+            overScrollMode = WebView.OVER_SCROLL_NEVER
             addJavascriptInterface(object { @JavascriptInterface fun sync() { runOnUiThread { connect() } } }, "Android")
             loadUrl("file:///android_asset/index.html")
         }
