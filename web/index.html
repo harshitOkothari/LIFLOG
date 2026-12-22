@@ -1055,7 +1055,7 @@ healthXP();render();if(S.remind)remind();if(!S.name)setTimeout(()=>form('Welcome
 if(window.Android){if(!S.health)bridge()}else pullOura();
 </script>
 <style>
-#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;overflow:auto;perspective:1100px;background:radial-gradient(120% 90% at 20% 0%,#1d3557,#0a0e16 60%);color:#f4f6fb}
+#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:safe center;padding:20px;overflow:auto;perspective:1100px;background:radial-gradient(120% 90% at 20% 0%,#1d3557,#0a0e16 60%);color:#f4f6fb}
 .orb{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
 .orb.a{background:#4f7cff;top:-18vmax;left:-12vmax}.orb.b{background:#9b5cff;bottom:-20vmax;right:-14vmax;animation-delay:-7s}.orb.d{background:#27d3a2;width:22vmax;height:22vmax;left:55%;top:8%;opacity:.28;animation-delay:-3s}
 @keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.15)}}
@@ -1090,7 +1090,8 @@ main .b:active{transform:scale(.96)}main .big{font-weight:600;letter-spacing:-1p
 .dlog th,.dlog td{padding:9px 6px;text-align:right;border-bottom:1px solid rgba(127,127,127,.2)}.dlog th:first-child,.dlog td:first-child{text-align:left}.dlog th{position:sticky;top:0;background:#151c28;color:#9aa6bd;font-weight:600}body.lt .dlog th{background:#fff;color:#666}
 /* ---- phone layout: app-style ---- */
 @media(max-width:760px){
- html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+ html,body{-webkit-tap-highlight-color:transparent}
+ main{overflow-x:clip}
  body,body.fl,body.gd{padding:0 0 calc(76px + env(safe-area-inset-bottom))}
  body nav#nav{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:auto;margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:0;overflow:visible;padding:6px 2px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--bd);border-radius:20px 20px 0 0;background:#0d121bf5;backdrop-filter:blur(16px);z-index:15}
  body.lt nav#nav{background:#fffffff5;color:#17171a}
