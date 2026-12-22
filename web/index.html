@@ -1046,10 +1046,26 @@ healthXP();render();if(S.remind)remind();if(!S.name)setTimeout(()=>form('Welcome
 if(window.Android){if(!S.health)bridge()}else pullOura();
 </script>
 <style>
-#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(10,14,22,.75);backdrop-filter:blur(14px)}
-body.lt #gate{background:rgba(236,236,232,.75)}
-#gate .sh input:not([type=checkbox]){width:100%;margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.12);color:inherit;font:500 15px Manrope,system-ui,sans-serif}#gate .ad{flex-wrap:wrap;margin-top:10px}
-#gate .agree{display:flex;gap:8px;align-items:flex-start;font-size:13px}#gate .agree input{width:auto;flex:none}
+#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;overflow:auto;perspective:1100px;background:radial-gradient(120% 90% at 20% 0%,#1d3557,#0a0e16 60%);color:#f4f6fb}
+.orb{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.orb.a{background:#4f7cff;top:-18vmax;left:-12vmax}.orb.b{background:#9b5cff;bottom:-20vmax;right:-14vmax;animation-delay:-7s}.orb.d{background:#27d3a2;width:22vmax;height:22vmax;left:55%;top:8%;opacity:.28;animation-delay:-3s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+.gc{position:relative;width:min(400px,100%);padding:30px 26px;border-radius:30px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(22px);animation:rise .7s cubic-bezier(.2,.9,.25,1.15) backwards}
+.gc::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.14),transparent 65%)}
+@keyframes rise{from{opacity:0;transform:translateY(60px) rotateX(-28deg) scale(.9)}}
+.glogo{width:64px;height:64px;display:block;margin:0 auto 12px;border-radius:18px;transform:translateZ(60px);box-shadow:0 18px 34px rgba(79,124,255,.45);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -7px}}
+.gc h2{margin:0;text-align:center;font-size:26px;transform:translateZ(42px)}.gc .sub{text-align:center;opacity:.65;margin:6px 0 18px;font-size:14px;transform:translateZ(28px)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:rgba(0,0,0,.3);transform:translateZ(24px)}
+.tabs button{border:0;background:none;color:inherit;padding:10px;border-radius:12px;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;opacity:.6}.tabs .on{opacity:1;background:#fff;color:#0a0e16;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.fd{position:relative;margin-top:12px;transform:translateZ(30px)}.fd input{box-sizing:border-box;width:100%;padding:15px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:#fff;font:500 16px Manrope,system-ui,sans-serif;outline:0;transition:.2s}
+.fd input:focus{border-color:#7ea2ff;box-shadow:0 0 0 4px rgba(79,124,255,.25);transform:translateY(-2px)}
+#eye{position:absolute;right:8px;top:50%;translate:0 -50%;border:0;background:none;color:#aebfff;font:700 12px Manrope,system-ui,sans-serif;cursor:pointer;padding:8px}
+#go{width:100%;margin-top:16px;padding:15px;border:0;border-radius:16px;cursor:pointer;color:#fff;font:800 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#4f7cff,#9b5cff);box-shadow:0 7px 0 #3b3a9e,0 18px 30px rgba(79,124,255,.4);transform:translateZ(46px);transition:.12s}
+#go:hover{filter:brightness(1.12)}#go:active{translate:0 6px;box-shadow:0 1px 0 #3b3a9e,0 8px 16px rgba(79,124,255,.35)}#go:disabled{opacity:.65;cursor:wait}
+#sk{display:block;margin:20px auto 0;border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font:600 14px Manrope,system-ui,sans-serif}#sk:hover{opacity:1}
+.gc .links{text-align:center;font-size:13px;opacity:.75;margin-top:14px}.gc .agree{display:flex;gap:8px;font-size:12.5px;margin-top:12px;opacity:.85}
+@media(prefers-reduced-motion:reduce){#gate *{animation:none!important;transition:none!important}}
 #gate a{color:inherit;cursor:pointer;text-decoration:underline}#toast{z-index:70!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -1098,17 +1114,27 @@ function legal(k){const[t,x]=LEGAL[k];ov(`<div class=sh><h2>${t}</h2>${x.split('
 
 const closeGate=()=>{const g=$('#gate');if(g)g.remove()};
 function gate(up){closeGate();const g=document.createElement('div');g.id='gate';
- g.innerHTML=`<div class=sh><h2>${up?'Create your account':'Sign in to LIFLOG'}</h2><p class=mu>Sync your data across your devices.</p><input id=ge type=email placeholder=Email autocomplete=email><input id=gp type=password placeholder="Password${up?' (8+ characters)':''}" autocomplete="${up?'new':'current'}-password">
- ${up?'<label class=agree><input type=checkbox id=ga><span>I agree to the <a data-l=terms>Terms</a> and <a data-l=privacy>Privacy Policy</a>, and I am 18+ or have a guardian\'s permission.</span></label>':'<p class=mu><a id=gf>Forgot password?</a> · <a data-l=terms>Terms</a> · <a data-l=privacy>Privacy</a></p>'}
- <div class=ad><button class=b id=go>${up?'Sign up':'Sign in'}</button><button class="b g" id=sw>${up?'I have an account':'Create account'}</button><button class="b g" id=sk>Skip for now</button></div></div>`;
+ g.innerHTML=`<i class="orb a"></i><i class="orb b"></i><i class="orb d"></i><div class=gc><img class=glogo src=logo.svg alt=""><h2>${up?'Create your account':'Welcome back'}</h2><p class=sub>Your life, synced on every device.</p>
+ <div class=tabs><button id=t1 class="${up?'':'on'}">Sign in</button><button id=t2 class="${up?'on':''}">Sign up</button></div>
+ <div class=fd><input id=ge type=email placeholder=Email autocomplete=email></div><div class=fd><input id=gp type=password placeholder="Password${up?' (8+ characters)':''}" autocomplete="${up?'new':'current'}-password"><button id=eye>Show</button></div>
+ ${up?'<label class=agree><input type=checkbox id=ga><span>I agree to the <a data-l=terms>Terms</a> and <a data-l=privacy>Privacy Policy</a>, and I am 18+ or have a guardian\'s permission.</span></label>':''}
+ <button id=go>${up?'Create account':'Sign in'}</button>${up?'':'<p class=links><a id=gf>Forgot password?</a> · <a data-l=terms>Terms</a> · <a data-l=privacy>Privacy</a></p>'}<button id=sk>Skip for now →</button></div>`;
  document.body.appendChild(g);
  g.querySelectorAll('[data-l]').forEach(a=>a.onclick=e=>{e.preventDefault();legal(a.dataset.l)});
- $('#sw').onclick=()=>gate(!up);$('#sk').onclick=()=>{localStorage.setItem('liflog_guest','1');closeGate()};
+ $('#t1').onclick=()=>{if(up)swap(false)};$('#t2').onclick=()=>{if(!up)swap(true)};
+ const swap=n=>{const v=$('#ge').value;gate(n);$('#ge').value=v};
+ $('#eye').onclick=()=>{const i=$('#gp'),h=i.type==='password';i.type=h?'text':'password';$('#eye').textContent=h?'Hide':'Show'};
+ const c=g.querySelector('.gc');
+ if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){g.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,k=c.querySelector('input:focus')?0:1,cl=v=>Math.max(-.5,Math.min(.5,v-.5));
+  c.style.setProperty('--ry',cl(x)*14*k+'deg');c.style.setProperty('--rx',-cl(y)*12*k+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')}}
+ $('#sk').onclick=()=>{localStorage.setItem('liflog_guest','1');closeGate()};
  g.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();$('#go').click()}};
  if($('#gf'))$('#gf').onclick=async()=>{const m=$('#ge').value.trim();if(!m)return toast('Type your email first');const{error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:SITE});toast(error?error.message:'Check your email')};
  $('#go').onclick=async()=>{const email=$('#ge').value.trim(),password=$('#gp').value;if(!email||!password)return toast('Enter email and password');
   if(up&&password.length<8)return toast('Password needs 8+ characters');if(up&&!$('#ga').checked)return toast('Please accept the terms');
+  const btn=$('#go');btn.disabled=true;btn.textContent='Please wait...';
   const{data,error}=await(up?sb.auth.signUp({email,password,options:{emailRedirectTo:SITE}}):sb.auth.signInWithPassword({email,password}));
+  btn.disabled=false;btn.textContent=up?'Create account':'Sign in';
   if(error)return toast(error.message);if(!data.session)toast('Check your email to confirm, then sign in')}}
 
 async function signOut(){closeOv();if(!await cloudSync())return toast('Could not sync, so you are still signed in');await sb.auth.signOut({scope:'local'});wipe()}
