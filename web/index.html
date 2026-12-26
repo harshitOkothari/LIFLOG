@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>LIFLOG</title><meta name="robots" content="noindex"><link rel="icon" href="logo.svg">
+<title>LIFLOG</title><meta name="robots" content="noindex"><link rel="icon" href="logo.svg"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4f7cff">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;600&family=Fraunces:wght@400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ac:#7fb2ff;--lime:#c8f36a;--bg:#0b1118;--card:rgba(24,30,40,.55);--bd:rgba(255,255,255,.14);--mut:#9aa7b8}
@@ -1051,7 +1051,7 @@ nbInit();
 const showTip=(t,x,y)=>{const b=$('#tip');b.textContent=String(t).replace(/\d{4}-\d\d-\d\d/g,nd);b.style.display='block';b.style.left=Math.min(x+12,innerWidth-170)+'px';b.style.top=y+12+'px'};
 document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');t&&!$('#ov')?showTip(t.dataset.tip,e.clientX,e.clientY):$('#tip').style.display='none'});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t&&!$('#ov')){showTip(t.dataset.tip,e.clientX,e.clientY-50);setTimeout(()=>$('#tip').style.display='none',1800)}});
-healthXP();render();if(S.remind)remind();if(!S.name)setTimeout(()=>form('Welcome to LIFLOG',[{l:'What should I call you?',p:'Your name'}],v=>{S.name=v[0];save();render(1)}),400);
+healthXP();render();if(S.remind)remind();setTimeout(()=>window.askName&&askName(),900);
 if(window.Android){if(!S.health)bridge()}else pullOura();
 </script>
 <style>
@@ -1088,17 +1088,81 @@ main h1{font-weight:700}main .b:not(.g):not(.hold){background-image:linear-gradi
 main .b:active{transform:scale(.96)}main .big{font-weight:600;letter-spacing:-1px}
 .dlog{max-height:320px;overflow:auto}.dlog table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dlog th,.dlog td{padding:9px 6px;text-align:right;border-bottom:1px solid rgba(127,127,127,.2)}.dlog th:first-child,.dlog td:first-child{text-align:left}.dlog th{position:sticky;top:0;background:#151c28;color:#9aa6bd;font-weight:600}body.lt .dlog th{background:#fff;color:#666}
+/* ---- shell, syllabus, library ---- */
+#top,#scrim{display:none}
+.pbar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0 4px}.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4f7cff,#27d3a2);transition:width .5s}
+.syh{display:flex;justify-content:space-between;align-items:center;gap:10px}label.b{display:inline-flex;align-items:center;cursor:pointer}
+main details{border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:12px 14px;margin-top:10px}main summary{cursor:pointer}main details h4{margin:12px 0 4px;opacity:.7}
+.syr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.18);cursor:pointer}.syr input{width:20px;height:20px;flex:none}.syr span{flex:1;min-width:0;overflow-wrap:anywhere}.syr em{font-style:normal;opacity:.65;white-space:nowrap}.syr input:checked+span{text-decoration:line-through;opacity:.55}
+.setseg{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px}
+.c.lib .h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.c.lib .lh{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.c.lib .xb{width:auto!important;height:46px!important;display:inline-flex!important;align-items:center;gap:8px;padding:0 20px!important;border-radius:14px!important;background:linear-gradient(135deg,#f6d58e,#c9933f)!important;color:#2a1b08!important;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.c.lib .xb .lb{display:inline!important;position:static!important;opacity:1!important;width:auto!important}.c.lib .shelf{min-height:280px}.c.lib .cur .bw{zoom:1.2}
+label.b{border-radius:99px;padding:0 20px;min-height:46px;justify-content:center}
+@media(max-width:760px){body nav#nav{justify-content:flex-start!important}.c.lib .cur{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.c.lib .cur .ci b{max-width:200px}}
+.syr{border-left:5px solid transparent;padding-left:8px!important}.syr.com{background:rgba(155,110,255,.22);border-radius:8px}.syr[hidden]{display:none}
+.pHigh{border-left:5px solid #ff6b6b!important}.pMedium{border-left:5px solid #f5c542!important}.pLow{border-left:5px solid #4cc779!important}
+.pri{border:0;border-radius:99px;padding:5px 10px;font:700 11px Manrope,system-ui,sans-serif;background:rgba(127,127,127,.3);color:inherit;cursor:pointer}.pHigh .pri{background:#ff6b6b;color:#3b0000}.pMedium .pri{background:#f5c542;color:#3a2a00}.pLow .pri{background:#4cc779;color:#00290f}
+/* ---- spacing, calm hover, menu position, avatar ---- */
+.c>b+.mu,.c>.mu{margin:6px 0 4px;line-height:1.5}.ad,.seg,.setseg{gap:10px!important;flex-wrap:wrap}.ad+.ad{margin-top:10px}.ov .sh .mu{margin-top:14px}.c .seg{margin-top:12px}.syh{margin-bottom:8px}.grid{gap:16px}.c{overflow-wrap:anywhere}.c .h{gap:10px;flex-wrap:wrap}
+.c:hover,main .c:hover{transform:none!important}@media(hover:hover){main .c:hover{translate:0 -1px}}button.b{--mx:0px!important;--my:0px!important}
+*{scrollbar-width:thin;scrollbar-color:rgba(126,140,255,.55) transparent}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,#4f7cff,#9b5cff,#f6d58e);outline:0}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #6d63ff;box-shadow:0 4px 12px rgba(79,124,255,.6);cursor:pointer}
+.kr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+#pf span{display:block}#pf:hover{box-shadow:0 0 0 5px rgba(126,162,255,.3),0 10px 24px rgba(79,124,255,.6)}
+@media(prefers-reduced-motion:no-preference){#pf:hover span{animation:flip .8s ease}#pf[data-a=wig]:hover span{animation:wig .6s 2}#pf[data-a=roll]:hover span{animation:roll .9s}#pf[data-a=tilt]:hover span{animation:tilt 1s}#pf[data-a=fly]:hover span{animation:fly .9s}#pf[data-a=sway]:hover span{animation:wig 1.2s}#pf[data-a=zap]:hover span{animation:zap .7s}
+@keyframes flip{to{transform:rotateY(360deg)}}@keyframes wig{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}@keyframes roll{to{transform:rotate(360deg)}}@keyframes tilt{40%{transform:rotate(45deg)}70%{transform:rotate(-30deg)}}@keyframes fly{45%{transform:translate(14px,-18px);opacity:0}55%{transform:translate(-14px,18px);opacity:0}}@keyframes zap{20%,60%{transform:scale(1.5);filter:brightness(2)}40%{transform:scale(.8)}}}
+html[data-nav=top] body nav#nav{position:fixed;top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);height:auto;margin:0;display:flex;flex-direction:row;justify-content:flex-start;gap:4px;padding:6px;overflow-x:auto;border-radius:99px;border:1px solid var(--bd);background:rgba(13,18,27,.94);z-index:15;box-shadow:0 12px 34px rgba(0,0,0,.3)}
+html[data-nav=top] body.lt nav#nav{background:rgba(255,255,255,.94)}html[data-nav=top] body nav#nav button{display:flex;flex:none;width:auto;height:40px;padding:0 14px;margin:0;gap:6px;border-radius:99px;justify-content:center}html[data-nav=top] body nav#nav img,html[data-nav=top] body nav#nav .nvi,html[data-nav=top] body nav#nav .uisw{display:none}
+html[data-nav=top] body,html[data-nav=top] body.lt{padding-left:0!important}html[data-nav=top] main{padding-top:84px}
+@media(max-width:760px){html[data-nav=top] #ham{display:none}html[data-nav=top] body nav#nav{top:66px}html[data-nav=top] main{padding-top:74px}}
+html[data-nav=bottom] body nav#nav{position:fixed;bottom:10px;top:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);height:auto;margin:0;display:flex;flex-direction:row;justify-content:flex-start;gap:4px;padding:6px;overflow-x:auto;border-radius:99px;border:1px solid var(--bd);background:rgba(13,18,27,.94);z-index:15;box-shadow:0 12px 34px rgba(0,0,0,.3)}
+html[data-nav=bottom] body.lt nav#nav{background:rgba(255,255,255,.94)}html[data-nav=bottom] body nav#nav button{display:flex;flex:none;width:auto;height:40px;padding:0 14px;margin:0;gap:6px;border-radius:99px;justify-content:center}html[data-nav=bottom] body nav#nav img,html[data-nav=bottom] body nav#nav .nvi,html[data-nav=bottom] body nav#nav .uisw{display:none}
+html[data-nav=bottom] body,html[data-nav=bottom] body.lt{padding-left:0!important}html[data-nav=bottom] main{padding-bottom:84px}
+@media(max-width:760px){html[data-nav=bottom] #ham{display:none}html[data-nav=bottom] body nav#nav{bottom:8px}html[data-nav=bottom] main{padding-bottom:74px}}
+@media(min-width:761px){html[data-nav=left] body nav#nav{position:fixed;inset:0 auto 0 0;width:72px;max-width:none;height:auto;margin:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:12px 4px;overflow-y:auto;border-radius:0;top:0;background:rgba(13,18,27,.94);z-index:15}
+html[data-nav=right] body nav#nav{position:fixed;inset:0 0 0 auto;width:72px;max-width:none;height:auto;margin:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:76px 4px 12px;overflow-y:auto;border-radius:0;background:rgba(13,18,27,.94);z-index:15}
+html[data-nav=left] body.lt nav#nav,html[data-nav=right] body.lt nav#nav{background:rgba(255,255,255,.94)}html[data-nav=left] body nav#nav button,html[data-nav=right] body nav#nav button{flex:none;width:64px;height:46px;padding:0}html[data-nav=left] body nav#nav .nvi,html[data-nav=right] body nav#nav .nvi{display:none}
+html[data-nav=left] body{padding-left:72px!important}html[data-nav=right] body{padding-left:0!important;padding-right:72px!important}}
+@media(max-width:760px){html[data-nav=right] body nav#nav{left:auto;right:0;transform:translateX(105%);border-radius:24px 0 0 24px}html.drw[data-nav=right] body nav#nav{transform:none}}
+@media(max-width:760px){html[data-nav=top] body nav#nav,html[data-nav=bottom] body nav#nav{width:calc(100vw - 12px);max-width:none;gap:0;padding:4px;border-radius:20px}
+html[data-nav=top] body nav#nav button,html[data-nav=bottom] body nav#nav button{flex:1 1 0;min-width:0;width:auto;height:48px;padding:0;flex-direction:column;gap:3px;border-radius:14px}
+html[data-nav=top] body nav#nav .nl,html[data-nav=bottom] body nav#nav .nl{font-size:8.5px}html[data-nav=top] body nav#nav .ni,html[data-nav=top] body nav#nav .ni svg,html[data-nav=bottom] body nav#nav .ni,html[data-nav=bottom] body nav#nav .ni svg{width:19px;height:19px}
+html[data-nav=bottom] body .nbb{bottom:84px!important}}
+main .seg.setseg{flex-wrap:wrap!important;overflow:visible}
+html[data-nav]:not([data-nav=auto]) body nav#nav button.on{background:rgba(79,124,255,.22)!important;color:#7ea2ff!important}
+html[data-nav]:not([data-nav=auto]) body.lt nav#nav button.on{color:#2f4fd0!important}
+@media(min-width:761px){html[data-nav=right] body .nbb{right:88px!important}}
+@media(min-width:761px){html[data-nav=top] body nav#nav button,html[data-nav=bottom] body nav#nav button{flex-direction:row;align-items:center;height:40px!important}html[data-nav=top] body nav#nav,html[data-nav=bottom] body nav#nav{align-items:center;min-height:0}}
+/* ---- profile ---- */
+#pf{position:fixed;top:14px;right:16px;z-index:16;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:linear-gradient(135deg,#4f7cff,#9b5cff);color:#fff;font:800 18px Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(79,124,255,.45)}
+.pbig{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4f7cff,#9b5cff);color:#fff;font:800 32px Manrope,system-ui,sans-serif}
+.avs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.avs button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;font-size:18px;cursor:pointer}.avs .on{border:2px solid #4f7cff;background:rgba(79,124,255,.2)}
+main h1,main h1+*{padding-right:52px}
+/* ---- motion ---- */
+@media(prefers-reduced-motion:no-preference){
+ body.tin main .c{animation:cin .5s cubic-bezier(.2,.85,.25,1.1) backwards}body.tin main .c:nth-child(2){animation-delay:.06s}body.tin main .c:nth-child(3){animation-delay:.12s}body.tin main .c:nth-child(4){animation-delay:.18s}body.tin main .c:nth-child(n+5){animation-delay:.24s}
+ body.tin main h1{animation:hin .45s ease-out backwards}
+ .ov .sh{animation:shin .38s cubic-bezier(.2,.9,.25,1.08) backwards}
+ nav button.on .ni{animation:pop .4s ease-out}
+ @keyframes cin{from{opacity:0;translate:0 26px;scale:.96}}@keyframes hin{from{opacity:0;translate:-18px 0}}@keyframes shin{from{opacity:0;translate:0 70px}}@keyframes pop{45%{scale:1.3;translate:0 -3px}}
+}
 /* ---- phone layout: app-style ---- */
 @media(max-width:760px){
  html,body{-webkit-tap-highlight-color:transparent}
  main{overflow-x:clip}
  body,body.fl,body.gd{padding:0 0 calc(76px + env(safe-area-inset-bottom))}
- body nav#nav{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:auto;margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:0;overflow:visible;padding:6px 2px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--bd);border-radius:20px 20px 0 0;background:#0d121bf5;backdrop-filter:blur(16px);z-index:15}
- body.lt nav#nav{background:#fffffff5;color:#17171a}
+ #top{display:flex;position:fixed;inset:0 0 auto 0;height:60px;align-items:center;gap:10px;padding:0 70px 0 10px;background:#0d121bf2;backdrop-filter:blur(14px);z-index:14;font-size:17px;border-bottom:1px solid var(--bd)}
+ body.lt #top{background:#fffffff2;color:#17171a}#ham{width:44px;height:44px;border:0;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font-size:22px;cursor:pointer}
+ body nav#nav{position:fixed;inset:0 auto 0 0;width:250px;max-width:80vw;height:auto;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow-y:auto;padding:18px 12px;border:0;border-radius:0 24px 24px 0;background:#0d121b;z-index:30;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.85,.25,1)}
+ html.drw body nav#nav{transform:none;box-shadow:20px 0 50px rgba(0,0,0,.45)}body.lt nav#nav{background:#fff;color:#17171a}
+ html.drw #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29}
  body nav#nav img,body nav#nav .nvi,body nav#nav .uisw{display:none}
- body nav#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:auto;height:52px;padding:0;margin:0;background:none;box-shadow:none;border-radius:14px;font-size:10px;color:var(--mut)}
+ body nav#nav button{display:flex;flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:100%;height:50px;padding:0 14px;margin:0;background:none;box-shadow:none;border-radius:14px;color:var(--mut)}
  body nav#nav button.on{color:#7ea2ff;background:rgba(79,124,255,.16)}body.lt nav#nav button.on{color:#2f4fd0}
- body nav#nav .ni{display:block;width:22px;height:22px}body nav#nav .ni svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}body nav#nav .nl{display:block;font-size:10px;line-height:1}
+ body nav#nav .ni{display:block;width:22px;height:22px}body nav#nav .ni svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}body nav#nav .nl{display:block;font-size:15px}
+ body,body.fl,body.gd{padding:60px 0 env(safe-area-inset-bottom)!important}#pf{top:8px!important;right:10px!important}main h1,main h1+*{padding-right:0!important}
+ body .nbb{bottom:20px!important}
  body main,body.fl main{padding:14px 12px;max-width:100%}
  main h1{font-size:23px;line-height:1.2;letter-spacing:-.3px}main .facts{font-size:12px}
  main .grid{gap:12px}main .c{border-radius:20px;padding:16px;min-width:0}
@@ -1123,22 +1187,46 @@ const payload=()=>{const o={...S};LOCAL_ONLY.forEach(k=>delete o[k]);return JSON
 const meta=()=>{try{return JSON.parse(localStorage.getItem('liflog_sync'))||{}}catch(e){return{}}};
 const mark=(at,str)=>localStorage.setItem('liflog_sync',JSON.stringify({uid:cUser.id,at,str}));
 const pristine=()=>!S.xp&&['tasks','notes','books','todo','ss','goals'].every(k=>!(S[k]||[]).length);
-function wipe(){clearTimeout(cT);cUser=null;[K,'me2027','liflog_sync','liflog_backup','liflog_guest'].forEach(k=>localStorage.removeItem(k));location.reload()}
+function wipe(){clearTimeout(cT);cUser=null;[K,'me2027','liflog_sync','liflog_backup','liflog_guest','liflog_mode','liflog_asked'].forEach(k=>localStorage.removeItem(k));location.reload()}
 function useCloud(row){try{localStorage.setItem('liflog_backup',JSON.stringify(S))}catch(e){}
  const keep={};LOCAL_ONLY.forEach(k=>keep[k]=S[k]);S=Object.assign(def(),row.data,keep);mark(row.updated_at,payload());save();render(1)}
 async function writeCloud(prevAt){const str=payload(),row={user_id:cUser.id,data:JSON.parse(str),updated_at:new Date().toISOString()};
  const q=prevAt?sb.from('liflog_state').update(row).eq('user_id',cUser.id).eq('updated_at',prevAt):sb.from('liflog_state').upsert(row);
  const{data,error}=await q.select('updated_at');if(error)throw error;if(!data.length)return false;mark(data[0].updated_at,str);return true}
-function conflict(row){form('Data differs from your account',[{l:'Keep which copy?',t:'select',o:['Cloud','This device'],v:'Cloud'}],v=>{
- if(v[0]==='Cloud')useCloud(row);else writeCloud(null).then(()=>toast('Uploaded')).catch(e=>toast(e.message))},{btn:'Confirm'})}
-async function cloudSync(){if(!sb||!cUser||cBusy||document.querySelector('.ov'))return false;cBusy=true;
+// cards slide in when you change tab; buttons squash when pressed
+let tinT;const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.addEventListener('click',e=>{if(!e.target.closest('nav button,.seg button'))return;document.body.classList.add('tin');clearTimeout(tinT);tinT=setTimeout(()=>document.body.classList.remove('tin'),800)},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!still())b.animate([{scale:1},{scale:.92},{scale:1}],{duration:260,easing:'ease-out'})},{passive:true});
+function askName(){if(S.name||$('.ov')||$('#gate')||localStorage.getItem('liflog_asked'))return;
+ if(!cUser&&Object.keys(localStorage).some(k=>/^sb-.*auth-token$/.test(k)))return;
+ localStorage.setItem('liflog_asked','1');form('Welcome to LIFLOG',[{l:'What should I call you?',p:'Your name'}],v=>{S.name=v[0];save();render(1)})}
+// three-way merge: whatever changed on either side is kept
+const stable=v=>Array.isArray(v)?'['+v.map(stable)+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>k+':'+stable(v[k]))+'}':JSON.stringify(v);
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const idOf=x=>isObj(x)?String(x.id??(x.date?[x.date,x.title,x.min]:stable(x))):stable(x);
+function merge(base,mine,theirs,mineWins){const m=stable(mine),t=stable(theirs),o=stable(base);
+ if(m===t||t===o)return mine;if(m===o)return theirs;if(mine===undefined||mine===''||mine===null)return theirs;if(theirs===undefined||theirs===''||theirs===null)return mine;
+ if(Array.isArray(mine)&&Array.isArray(theirs)){const map=a=>new Map((Array.isArray(a)?a:[]).map(x=>[idOf(x),x])),B=map(base),M=map(mine),T=map(theirs),out=[];
+  new Set([...M.keys(),...T.keys()]).forEach(k=>{const x=M.get(k),y=T.get(k),z=B.get(k);
+   if(x!==undefined&&y!==undefined)out.push(merge(z,x,y,mineWins));
+   else{const v=x!==undefined?x:y;if(z===undefined||stable(v)!==stable(z))out.push(v)}});
+  if(out[0]&&out[0].date&&!out[0].id)out.sort((a,b)=>(a.date<b.date?-1:1)*(a.title?-1:1));return out}
+ if(isObj(mine)&&isObj(theirs)){const out={};new Set([...Object.keys(mine),...Object.keys(theirs)]).forEach(k=>{const v=merge(isObj(base)?base[k]:undefined,mine[k],theirs[k],mineWins);if(v!==undefined)out[k]=v});return out}
+ return mineWins?mine:theirs}
+const mode=()=>localStorage.getItem('liflog_mode');
+function setMode(m){localStorage.setItem('liflog_mode',m);closeOv();if(m==='cloud')cloudSync().then(ok=>{if(ok){toast('Cloud sync on');askName()}});else{toast('Saving on this device only');askName()}}
+function askMode(){if($('.ov'))return;ov(`<div class=sh><h2>Where should your data stay?</h2><p class=mu>Asked once on this device. Change it any time from your profile.</p><div class=ad><button class=b onclick="setMode('cloud')">Cloud: sync my devices</button></div><div class=ad><button class="b g" onclick="setMode('device')">This device only</button></div></div>`)}
+async function cloudSync(){if(cUser&&mode()!=='cloud')return mode()==='device';if(!sb||!cUser||cBusy||document.querySelector('.ov'))return false;cBusy=true;
  try{const{data:row,error}=await sb.from('liflog_state').select('data,updated_at').eq('user_id',cUser.id).maybeSingle();if(error)throw error;
   const m=meta(),mine=m.uid===cUser.id;
   if(m.uid&&!mine){if(row)useCloud(row);else{S=def();save();render();await writeCloud(null)}}
   else if(!row){if(mine){const r=await sb.auth.getUser();if(r.error){if([401,403,404].includes(r.error.status))wipe();return false}}await writeCloud(null)}
   else if(mine&&row.updated_at===m.at){if(payload()!==m.str&&!await writeCloud(m.at))return false}
   else if(mine?payload()===m.str:pristine())useCloud(row);
-  else{conflict(row);return false}
+  else{const el=document.activeElement;if(el&&el.matches('input,textarea')){cloudPush();return false}
+   const local=JSON.parse(payload()),out=merge(mine?JSON.parse(m.str):undefined,local,row.data,!!mine),keep={};LOCAL_ONLY.forEach(k=>keep[k]=S[k]);
+   S=Object.assign(def(),out,keep);localStorage.setItem(K,JSON.stringify(S));render();
+   if(stable(out)===stable(row.data))mark(row.updated_at,payload());else if(!await writeCloud(row.updated_at)){cloudPush();return false}}
   return true}
  catch(e){toast('Sync failed: '+e.message);return false}finally{cBusy=false}}
 window.cloudPush=()=>{if(!cUser)return;clearTimeout(cT);cT=setTimeout(()=>cBusy?cloudPush():cloudSync(),1500)};
@@ -1148,7 +1236,8 @@ Keep your password private. Do not misuse the service, attack it or try to reach
 The service can change or stop at any time, so keep your own backup (Data > Backup). You own what you enter.
 You must be 18 or older, or have a parent or guardian's permission.`],
 privacy:['Privacy Policy',`Without an account (Skip): your entries stay in this browser or app only.
-With an account: your email and everything you enter or import, including tasks, notes, diary, study, reading and health data (steps, sleep, heart rate, weight, workouts), are stored with Supabase so your devices can sync. Passwords are handled by Supabase Auth.
+With an account and Cloud sync chosen: your email and everything you enter or import, including tasks, notes, diary, study, reading and health data (steps, sleep, heart rate, weight, workouts), are stored with Supabase so your devices can sync. Passwords are handled by Supabase Auth.
+If you choose This device only, entries are not uploaded; anything synced earlier stays in your account until you erase it or delete the account.
 Who can see it: database rules limit each account to its own data. The data is not end-to-end encrypted, so the project owner can access it through the Supabase dashboard. It is not sold or used for ads.
 Other services: the app loads fonts from Google and a script from jsDelivr, which receive normal request details such as your IP address. Voice input, if used, is processed by your browser's speech service.
 Deleting: "Erase everything" clears your data here and in your account. "Delete account" removes the account and its cloud data. Other devices may keep a local copy until they next open the app online. Provider backups can persist for a limited time.`]};
@@ -1181,14 +1270,27 @@ function gate(up){closeGate();const g=document.createElement('div');g.id='gate';
   btn.disabled=false;btn.textContent=up?'Create account':'Sign in';
   if(error)return toast(error.message);if(!data.session)toast('Check your email to confirm, then sign in')}}
 
-async function signOut(){closeOv();if(!await cloudSync())return toast('Could not sync, so you are still signed in');await sb.auth.signOut({scope:'local'});wipe()}
+async function signOut(){closeOv();if(!await cloudSync())return toast('Could not sync, so you are still signed in');await sb.auth.signOut({scope:'local'});if(mode()==='device'){toast('Signed out. Data stays on this device');return}wipe()}
 async function delAccount(){const{error}=await sb.rpc('delete_me');if(error)return toast(error.message);await sb.auth.signOut({scope:'local'});wipe()}
-function cloudMenu(){if(!sb)return toast('You are offline. Reopen with internet to sign in.');if(!cUser)return gate(false);
- ov(`<div class=sh><h2>Account</h2><p class=mu>${esc(cUser.email)}</p><div class=ad><button class=b onclick="closeOv();cloudSync()">Sync now</button><button class="b g" onclick="signOut()">Sign out</button></div><p class=mu>Deleting your account removes your cloud data and the copy on this device.</p><div class=ad><button class="b g hold" id=da><span class=hf></span><span class=hl>Hold to delete</span></button><button class="b g" onclick="closeOv()">Cancel</button></div></div>`);holdBind($('#da'),delAccount)}
+const AVS=['','🦊','🐼','🦉','🚀','🌿','⚡'];
+const face=()=>S.av||esc((S.name||'?').trim().charAt(0).toUpperCase());
+function paintPf(){const e=$('#pf');if(e)e.innerHTML=face()}
+function setAv(i){S.av=AVS[i];save();paintPf();closeOv();profile()}
+function profile(){const on=mode()==='cloud';
+ ov(`<div class=sh><div class=pbig>${face()}</div><h2 style="text-align:center">${esc(S.name||'Your profile')}</h2><p class=mu style="text-align:center">${cUser?esc(cUser.email):'Not signed in. Data is on this device.'}</p>
+ <div class=avs>${AVS.map((a,i)=>`<button class="${(S.av||'')===a?'on':''}" onclick="setAv(${i})">${a||'Aa'}</button>`).join('')}</div>
+ ${cUser?`<p class=mu>Data storage</p><div class="ad"><button class="b ${on?'':'g'}" onclick="setMode('cloud')">Cloud sync</button><button class="b ${on?'g':''}" onclick="setMode('device')">This device only</button></div>`:''}
+ <div class=ad><button class="b g" onclick="closeOv();rename()">Edit name</button><button class="b g" onclick="closeOv();uiPick()">Theme</button>${cUser?'<button class="b g" onclick="signOut()">Sign out</button>':'<button class=b onclick="closeOv();cloudMenu()">Sign in</button>'}</div>
+ ${cUser?'<p class=mu>Deleting your account removes your cloud data and the copy on this device.</p><div class=ad><button class="b g hold" id=da><span class=hf></span><span class=hl>Hold to delete account</span></button></div>':''}<div class=ad><button class="b g" onclick="closeOv()">Close</button></div></div>`);if($('#da'))holdBind($('#da'),delAccount)}
+function cloudMenu(){if(cUser)return profile();if(!sb)return toast('You are offline. Reopen with internet to sign in.');gate(false)}
+document.body.insertAdjacentHTML('beforeend','<button id=pf aria-label=Profile onclick="profile()"></button>');paintPf();setInterval(paintPf,1500);
 if(sb){sb.auth.onAuthStateChange((ev,s)=>{cUser=s&&s.user;setTimeout(()=>{
   if(!cUser){if(ev==='INITIAL_SESSION'&&!localStorage.getItem('liflog_guest'))gate(false);return}
   if($('#gate')){closeGate();closeOv()}
   if(ev==='PASSWORD_RECOVERY'){closeOv();return form('New password',[{l:'Password (8+ characters)',t:'password'}],v=>{sb.auth.updateUser({password:v[0]}).then(({error})=>{toast(error?error.message:'Password changed');cloudSync()})})}
-  cloudSync().then(ok=>{const u=localStorage.getItem('liflog_ui');if(ok&&u){localStorage.removeItem('liflog_ui');S.ui=u;save();render(1)}if(ok&&!S.name)rename()})},0)});
+  if(!mode())return askMode();cloudSync().then(ok=>{const u=localStorage.getItem('liflog_ui');if(ok&&u){localStorage.removeItem('liflog_ui');S.ui=u;save();render(1)}if(ok)askName()})},0)});
  document.addEventListener('visibilitychange',()=>cloudSync());addEventListener('online',()=>cloudSync())}
-</script></body></html>
+</script><script src="plans.js"></script>
+<script src="extra.js"></script>
+<script src="custom.js"></script>
+</body></html>

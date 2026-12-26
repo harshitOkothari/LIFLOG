@@ -6,6 +6,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.webkit.WebResourceRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.health.connect.client.HealthConnectClient
@@ -35,6 +40,11 @@ class MainActivity : ComponentActivity() {
         if (it.isNotEmpty()) readAndPush() else push("{\"error\":\"permission\"}")
     }
 
+    private var fileCb: ValueCallback<Array<Uri>>? = null
+    private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { u ->
+        fileCb?.onReceiveValue(if (u == null) null else arrayOf(u)); fileCb = null
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -44,6 +54,18 @@ class MainActivity : ComponentActivity() {
             settings.textZoom = 100 // phone font size setting must not break the layout
             overScrollMode = WebView.OVER_SCROLL_NEVER
             addJavascriptInterface(object { @JavascriptInterface fun sync() { runOnUiThread { connect() } } }, "Android")
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, p: FileChooserParams?): Boolean {
+                    fileCb?.onReceiveValue(null); fileCb = cb; picker.launch("*/*"); return true
+                }
+            }
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: WebView?, r: WebResourceRequest?): Boolean {
+                    val u = r?.url ?: return false
+                    if (u.scheme != "https" && u.scheme != "http") return false
+                    startActivity(Intent(Intent.ACTION_VIEW, u)); return true
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
         setContentView(web)
