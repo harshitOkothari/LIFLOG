@@ -1,7 +1,7 @@
 // menu position, day/night, avatar motion, keyboard shortcuts
 const LS=(k,v)=>v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);
 const night=()=>(S.ui||'classic')==='classic';
-function dayNight(on){if(on===night())return;if(on){LS('liflog_day',S.ui);S.ui='classic'}else S.ui=LS('liflog_day')||'float';const go=()=>{save();render(1);mark2()};document.startViewTransition?document.startViewTransition(go):go()}
+function dayNight(on){if(on===night())return;if(on){LS('liflog_day',S.ui);S.ui='classic'}else S.ui=LS('liflog_day')||'float';const go=()=>{save();render(1);mark2()};document.startViewTransition?document.startViewTransition(go).ready.catch(()=>{}):go()}
 function navPos(p){LS('liflog_nav',p);render(1);mark2()}
 function mark2(){document.querySelectorAll('[data-pos]').forEach(b=>b.classList.toggle('g',b.dataset.pos!==(LS('liflog_nav')||'auto')));document.querySelectorAll('[data-night]').forEach(b=>b.classList.toggle('g',(b.dataset.night==='1')!==night()))}
 const look=()=>`<p class=mu>Look</p><div class=ad><button class=b data-night=0 onclick="dayNight(false)">☀ Day</button><button class=b data-night=1 onclick="dayNight(true)">🌙 Night</button></div><p class=mu>Menu position</p><div class=ad>${['auto','top','left','right','bottom'].map(p=>`<button class=b data-pos=${p} onclick="navPos('${p}')">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div>${window.Android?'':'<div class=ad><button class="b g" onclick="closeOv();keysUI()">⌨ Keyboard shortcuts</button></div>'}`;

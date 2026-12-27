@@ -16,10 +16,16 @@ function delSyl(id){form('Remove this syllabus?',[],()=>{S.syl=S.syl.filter(x=>x
 function sample(n){const u='samples/'+n;if(window.Android)location.href='https://harshitokothari.github.io/LIFLOG/'+u;else{const a=document.createElement('a');a.href=u;a.download=n;a.click()}}
 const prog=rows=>{const w=r=>r.q||1,all=rows.reduce((a,r)=>a+w(r),0),d=rows.filter(r=>r.done).reduce((a,r)=>a+w(r),0),q=rows.reduce((a,r)=>a+r.q,0),qd=rows.filter(r=>r.done).reduce((a,r)=>a+r.q,0),p=all?Math.round(d/all*100):0;
  return`<div class=pbar><i style="width:${p}%"></i></div><small>${p}% · ${qd}/${q} questions · ${rows.filter(r=>r.done).length}/${rows.length} done</small>`};
+const keep=(k)=>`${openT.has(k)?'open':''} ontoggle="this.open?openT.add(this.dataset.k):openT.delete(this.dataset.k)" data-k="${esc(k)}" `;
+const leaf=(y,t,r)=>`<label class="syr ${r.c?'com':''} p${r.p||''}" ${fl&&!(fl==='Common'?r.c:r.p===fl)?'hidden':''}><input type=checkbox ${r.done?'checked':''} onchange="tick('${y.id}','${r.id}')"><span>${esc(r.ss||r.s||t)}</span><em>${r.q} Qs</em><button class=pri onclick="event.preventDefault();cyc('${y.id}','${r.id}')">${r.p||'Set'}</button></label>`;
+function subs(y,k,t,rs){const G=new Map();rs.forEach(r=>{if(!G.has(r.s))G.set(r.s,[]);G.get(r.s).push(r)});
+ return[...G].map(([s,L])=>{if(!s||L.every(r=>!r.ss))return L.map(r=>leaf(y,t,r)).join('');
+  const hide=fl&&!L.some(r=>fl==='Common'?r.c:r.p===fl);
+  return`<details class=sub2 ${keep(k+'/'+s)}${hide?'hidden':''}><summary><b>${esc(s)}</b>${prog(L)}</summary>${L.map(r=>leaf(y,t,r)).join('')}</details>`}).join('')}
 views.syl=()=>head('Syllabus.','Topics, questions, progress.',[`${(S.syl||[]).length} uploaded`])+'<div class=grid>'+
  `<div class="c s4"><b>Upload syllabus</b><p class=mu>PDF, Excel or CSV with: Topic | Sub topic | Sub sub topic | Questions</p><div class=ad><label class=b>+ Add PDF / Excel<input type=file accept=".pdf,.xlsx,.xls,.csv" onchange="addSyl(this)" hidden></label><button class="b g" onclick="sample('syllabus-sample.xlsx')">Sample Excel</button><button class="b g" onclick="sample('syllabus-sample.pdf')">Sample PDF</button></div></div>`+
  (S.syl||[]).map(y=>{const T_={};y.rows.forEach(r=>(T_[r.t]=T_[r.t]||[]).push(r));return`<div class="c s4"><div class=syh><b>${esc(y.name)}</b><button class="b g" onclick="delSyl('${y.id}')">Remove</button></div>${prog(y.rows)}`+
-  Object.entries(T_).map(([t,rs],i)=>{const k=y.id+i;return`<details ${openT.has(k)?'open':''} ontoggle="this.open?openT.add('${k}'):openT.delete('${k}')"><summary><b>${esc(t)}</b>${prog(rs)}</summary>${rs.map((r,j)=>`${r.s&&r.s!==(rs[j-1]||{}).s?`<h4>${esc(r.s)}</h4>`:''}<label class="syr ${r.c?'com':''} p${r.p||''}" ${fl&&!(fl==='Common'?r.c:r.p===fl)?'hidden':''}><input type=checkbox ${r.done?'checked':''} onchange="tick('${y.id}','${r.id}')"><span>${esc(r.ss||r.s||t)}</span><em>${r.q} Qs</em><button class=pri onclick="event.preventDefault();cyc('${y.id}','${r.id}')">${r.p||'Set'}</button></label>`).join('')}</details>`}).join('')+'</div>'}).join('')+'</div>';
+  Object.entries(T_).map(([t,rs],i)=>{const k=y.id+i;return`<details ${openT.has(k)?'open':''} ontoggle="this.open?openT.add('${k}'):openT.delete('${k}')"><summary><b>${esc(t)}</b>${prog(rs)}</summary>${subs(y,k,t,rs)}</details>`}).join('')+'</div>'}).join('')+'</div>';
 tabs.splice(2,0,['syl','Syllabus']);tabs[tabs.length-1][1]='Settings';
 ICON.syl='<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>';
 // Settings split into sections

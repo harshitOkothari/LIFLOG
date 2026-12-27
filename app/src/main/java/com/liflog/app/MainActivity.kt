@@ -27,6 +27,17 @@ import java.time.*
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun saveReminder(on: Boolean, h: Int, m: Int, tasks: String) {
+        val p = getSharedPreferences("remind", MODE_PRIVATE)
+        val changed = p.getBoolean("on", false) != on || p.getInt("h", 8) != h || p.getInt("m", 0) != m
+        p.edit().putBoolean("on", on).putInt("h", h).putInt("m", m).putString("tasks", tasks).apply()
+        if (changed) {
+            Reminder.schedule(this)
+            if (on && android.os.Build.VERSION.SDK_INT >= 33) askNotify.launch("android.permission.POST_NOTIFICATIONS")
+        }
+    }
     private val perms = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(SleepSessionRecord::class),
@@ -53,7 +64,9 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.textZoom = 100 // phone font size setting must not break the layout
             overScrollMode = WebView.OVER_SCROLL_NEVER
-            addJavascriptInterface(object { @JavascriptInterface fun sync() { runOnUiThread { connect() } } }, "Android")
+            addJavascriptInterface(object { @JavascriptInterface fun sync() { runOnUiThread { connect() } }
+                @JavascriptInterface fun recap(text: String) { getSharedPreferences("remind", MODE_PRIVATE).edit().putString("recap", text).apply() }
+                @JavascriptInterface fun remind(on: Boolean, h: Int, m: Int, tasks: String) { runOnUiThread { saveReminder(on, h, m, tasks) } } }, "Android")
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, p: FileChooserParams?): Boolean {
                     fileCb?.onReceiveValue(null); fileCb = cb; picker.launch("*/*"); return true
